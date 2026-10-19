@@ -12,7 +12,7 @@ class Command(BaseCommand):
         self.stdout.write("Generando clientes de prueba...")
 
 
-        for _ in range(100):
+        for _ in range(1000):
             Cliente.objects.create(
             rut=str(fake.unique.random_int(min=10000000, max=25000000)),
             nombre=fake.name(),

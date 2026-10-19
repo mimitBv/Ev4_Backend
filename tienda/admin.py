@@ -61,3 +61,5 @@ class EmpleadoAdmin(admin.ModelAdmin):
 class FranquiciaAdmin(admin.ModelAdmin):
     list_display = ('id_franquicia', 'nombre', 'direccion')
     search_fields = ('nombre', 'direccion', 'sucursal__nombre')
+
+##detallepedido##

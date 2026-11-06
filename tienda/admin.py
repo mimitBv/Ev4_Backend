@@ -8,7 +8,7 @@ Sucursal,
 Producto, 
 Inventario, 
 Franquicia, 
-Pedido, 
+DetallePedido, 
 Empleado 
 )
 # Register your models here.
@@ -45,11 +45,11 @@ class InventarioAdmin(admin.ModelAdmin):
     search_fields = ('producto__nombre', 'sucursal__nombre')
     list_filter = ('sucursal',)
 
-@admin.register(Pedido)
-class PedidoAdmin(admin.ModelAdmin):    
-    list_display = ('id_pedido', 'cliente', 'fecha', 'total', 'metodo_pago')
-    search_fields = ('id_pedido', 'cliente__nombre', 'cliente__rut', 'metodo_pago__nombre')
-    list_filter = ('fecha', 'metodo_pago')
+@admin.register(DetallePedido)
+class DetallePedidoAdmin(admin.ModelAdmin):    
+    list_display = ('id_detalle', 'pedido', 'producto', 'cantidad', 'precio_unitario')
+    search_fields = ('pedido__id_pedido', 'producto__nombre')
+    list_filter = ('pedido', 'producto')
 
 @admin.register(Empleado)
 class EmpleadoAdmin(admin.ModelAdmin):

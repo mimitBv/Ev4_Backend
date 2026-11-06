@@ -41,5 +41,24 @@ La aplicación estará disponible en `http://127.0.0.1:8000/`. Para acceder al p
 ```bash
 python manage.py createsuperuser
 ```
+Usar django  desde la terminal 
+1. para que Django encuentre MySQL
+export DYLD_LIBRARY_PATH="/usr/local/mysql/lib:${DYLD_LIBRARY_PATH:-}"
+
+2. para que Django se conecte a la base de datos 
+read -rs "MUSICPRO_DB_PASSWORD?Contraseña de MySQL: "
+export MUSICPRO_DB_PASSWORD
+
+3. para activar el servidor
+./venv/bin/python3.14 manage.py runserver
+
+## Conexión y desconexión manual de MYSQL
+
+- iniciar mysql
+sudo /usr/local/mysql/support-files/mysql.server start
+
+- detener mysql
+sudo /usr/local/mysql/support-files/mysql.server stop
+
 
 La base de datos SQLite y la clave secreta local no se incluyen en el repositorio. Define `DJANGO_SECRET_KEY` también en cualquier entorno desplegado; el valor de desarrollo predeterminado de la configuración no es seguro para producción.

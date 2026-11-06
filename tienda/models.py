@@ -82,42 +82,79 @@ class Cliente(models.Model):
     correo = models.EmailField(unique=True)
     telefono = models.CharField(max_length=12, blank=True, null=True, help_text="Formato: +569XXXXXXXX")
     direccion = models.TextField()
-    pedidos = models.ManyToManyField('Pedido', through='DetallePedido', related_name='clientes')
 
     def __str__(self):
         return f"{self.rut} - {self.nombre}"
 
-
-class EstadoPedido(models.Model):
+class Pedido(models.Model):
     id_pedido = models.AutoField(primary_key=True)
+
     ESTADO_CHOICES = [
         ('pendiente', 'Pendiente de Pago'),
         ('pagado', 'Pagado / Preparando'),
         ('enviado', 'Enviado a Despacho'),
         ('entregado', 'Entregado'),
     ]
-    
+
     fecha = models.DateTimeField(auto_now_add=True)
-    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='pedidos')
-    sucursal = models.ForeignKey(Sucursal, on_delete=models.CASCADE, related_name='pedidos')
-    metodo_pago = models.ForeignKey(MetodoPago, on_delete=models.PROTECT, related_name='pedidos')
+
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name='pedidos'
+    )
+
+    sucursal = models.ForeignKey(
+        Sucursal,
+        on_delete=models.CASCADE,
+        related_name='pedidos'
+    )
+
+    metodo_pago = models.ForeignKey(
+        MetodoPago,
+        on_delete=models.PROTECT,
+        related_name='pedidos'
+    )
+    
+    direccion_entrega = models.TextField(blank=True, default='')
+
+
+
     total = models.IntegerField(default=0)
-    estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='pendiente')
+
+    estado = models.CharField(
+        max_length=20,
+        choices=ESTADO_CHOICES,
+        default='pendiente'
+    )
 
     def __str__(self):
-        return f"Pedido N° {self.id} - {self.cliente.nombre}"
-
+        return f"Pedido N° {self.id_pedido} - {self.cliente.nombre}"
 
 class DetallePedido(models.Model):
     id_detalle = models.AutoField(primary_key=True)
-    pedido = models.ForeignKey(EstadoPedido, on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, related_name='detalles_pedido')
-    cantidad: models.PositiveIntegerField = models.PositiveIntegerField()
+
+    pedido = models.ForeignKey(
+        Pedido,
+        on_delete=models.CASCADE,
+        related_name='detalles'
+    )
+
+    producto = models.ForeignKey(
+        Producto,
+        on_delete=models.PROTECT,
+        related_name='detalles_pedido'
+    )
+
+    cantidad = models.PositiveIntegerField()
+
     precio_unitario = models.IntegerField()
-    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='detalles_pedido')
 
     def __str__(self):
-        return f"{self.producto.nombre} x {self.cantidad} (Pedido N° {self.pedido.id})"
+        return (
+            f"{self.producto.nombre} x {self.cantidad} "
+            f"(Pedido N° {self.pedido.id_pedido})"
+        )
 
 
 class Franquicia(models.Model):

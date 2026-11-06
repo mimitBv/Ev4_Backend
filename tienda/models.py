@@ -82,12 +82,13 @@ class Cliente(models.Model):
     correo = models.EmailField(unique=True)
     telefono = models.CharField(max_length=12, blank=True, null=True, help_text="Formato: +569XXXXXXXX")
     direccion = models.TextField()
+    pedidos = models.ManyToManyField('Pedido', through='DetallePedido', related_name='clientes')
 
     def __str__(self):
         return f"{self.rut} - {self.nombre}"
 
 
-class Pedido(models.Model):
+class EstadoPedido(models.Model):
     id_pedido = models.AutoField(primary_key=True)
     ESTADO_CHOICES = [
         ('pendiente', 'Pendiente de Pago'),
@@ -109,10 +110,11 @@ class Pedido(models.Model):
 
 class DetallePedido(models.Model):
     id_detalle = models.AutoField(primary_key=True)
-    pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='detalles')
+    pedido = models.ForeignKey(EstadoPedido, on_delete=models.CASCADE, related_name='detalles')
     producto = models.ForeignKey(Producto, on_delete=models.PROTECT, related_name='detalles_pedido')
-    cantidad = models.PositiveIntegerField()
+    cantidad: models.PositiveIntegerField = models.PositiveIntegerField()
     precio_unitario = models.IntegerField()
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='detalles_pedido')
 
     def __str__(self):
         return f"{self.producto.nombre} x {self.cantidad} (Pedido N° {self.pedido.id})"

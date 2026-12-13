@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 import os
 
@@ -29,7 +30,8 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# Para que el compañero entre por la IP local: export DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1,TU_IP"
+ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 
 # Application definition
@@ -41,12 +43,15 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'corsheaders',
     'tienda'
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -137,3 +142,45 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Django REST Framework + JWT (E4 - Unidad 4: API RESTful)
+# https://www.django-rest-framework.org/
+# https://django-rest-framework-simplejwt.readthedocs.io/
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+    'DEFAULT_RENDERER_CLASSES': (
+        'rest_framework.renderers.JSONRenderer',
+    ),
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+# Permite que el frontend React (Vite, puerto 5173) consuma la API.
+CORS_ALLOWED_ORIGINS = os.environ.get(
+    'CORS_ALLOWED_ORIGINS',
+    'http://localhost:5173,http://127.0.0.1:5173',
+).split(',')
+
+
+# Integración /api/v1/ con el sistema Bodega del compañero (rol Cliente).
+# Los valores se definen como variables de entorno; no se guardan en el código.
+BODEGA_API_URL = os.environ.get('BODEGA_API_URL', 'http://127.0.0.1:8001')
+BODEGA_API_LOGIN = os.environ.get('BODEGA_API_LOGIN', '/api/v1/auth/login/')
+BODEGA_API_USER = os.environ.get('BODEGA_API_USER', '')
+BODEGA_API_PASSWORD = os.environ.get('BODEGA_API_PASSWORD', '')
+BODEGA_API_TIMEOUT = 10
+
+# Sucursal que MusicPro representa ante Bodega.
+MUSICPRO_SUCURSAL_ID = int(os.environ.get('MUSICPRO_SUCURSAL_ID', '1'))
+STOCK_CRITICO = 5

@@ -62,3 +62,67 @@ sudo /usr/local/mysql/support-files/mysql.server stop
 
 
 La base de datos SQLite y la clave secreta local no se incluyen en el repositorio. Define `DJANGO_SECRET_KEY` también en cualquier entorno desplegado; el valor de desarrollo predeterminado de la configuración no es seguro para producción.
+
+## API RESTful (Evaluación 4)
+
+Se agregó Django REST Framework con autenticación JWT (SimpleJWT) y CORS para React.
+
+### Instalación
+
+```bash
+pip install -r requirements.txt
+python manage.py migrate        # crea también el grupo "sistema_bodega"
+python manage.py runserver
+```
+
+### API interna `/api/v0/` (la usa el frontend React)
+
+| Método | Endpoint | Propósito |
+|---|---|---|
+| POST | `/api/v0/auth/login/` | Iniciar sesión y obtener JWT |
+| POST | `/api/v0/auth/refresh/` | Renovar el access token |
+| GET | `/api/v0/auth/me/` | Usuario autenticado |
+| GET / POST | `/api/v0/productos/` | Listar / crear productos |
+| GET / PUT / PATCH / DELETE | `/api/v0/productos/<id>/` | Consultar / modificar / eliminar |
+| GET | `/api/v0/categorias/` | Categorías para el formulario |
+| GET | `/api/v0/bodega/productos/` | Catálogo de Bodega (consumido desde /api/v1/ del compañero) |
+| GET | `/api/v0/bodega/stock/?sku=` | Stock en Bodega vs. stock local |
+| POST | `/api/v0/bodega/solicitudes/` | Pedir reposición a Bodega |
+
+Cualquier usuario autenticado puede consultar; crear, modificar, eliminar y pedir reposición requiere `is_staff` (si no, 403).
+
+### API externa `/api/v1/` (rol Proveedor, para el sistema Bodega)
+
+| Método | Endpoint | Propósito |
+|---|---|---|
+| POST | `/api/v1/auth/login/` | JWT para la cuenta de integración |
+| GET | `/api/v1/productos/stock-critico/?sucursal=<id>` | Productos con stock ≤ 5 |
+| GET | `/api/v1/productos/disponibilidad/?sku=<sku>` | Stock del producto por sucursal |
+| POST | `/api/v1/avisos-despacho/` | Bodega informa un despacho y se suma al inventario |
+
+Para que el compañero los consuma: crear un usuario en `/admin/` y agregarlo al grupo **sistema_bodega**. Otros usuarios reciben 403.
+
+### Rol Cliente (consumo de la API de Bodega)
+
+El código está en `tienda/api_v1/cliente.py` y usa las variables de entorno:
+
+```bash
+export BODEGA_API_URL="http://IP-DEL-COMPAÑERO:8000"
+export BODEGA_API_USER="usuario-que-entrega-el-compañero"
+export BODEGA_API_PASSWORD="clave-que-entrega-el-compañero"
+export MUSICPRO_SUCURSAL_ID=1      # sucursal de MusicPro que pide reposición
+```
+
+Servicios consumidos: `GET /api/v1/productos/`, `GET /api/v1/productos/stock/?sku=` y `POST /api/v1/solicitudes-productos/`.
+
+### Frontend React
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Si Django no está en `http://127.0.0.1:8000`, crear `frontend/.env` con `VITE_API_URL=http://HOST:PUERTO/api/v0`.
+
+La documentación de endpoints, el flujo de integración, las evidencias de pruebas y el registro de uso de IA están en `documentacion_api.xlsx` (y el registro de IA también en `REGISTRO_USO_IA.md`).
